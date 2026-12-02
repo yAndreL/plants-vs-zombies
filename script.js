@@ -102,11 +102,12 @@
     gsap.set('.hero__caption', { y: 40 });
     gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 1 } })
       .fromTo('.hero__media',
-        { clipPath: mobile ? 'inset(30% 14% 30% 14% round 22px)' : 'inset(24% 33% 24% 33% round 28px)' },
+        { clipPath: mobile ? 'inset(26% 8% 26% 8% round 22px)' : 'inset(24% 33% 24% 33% round 28px)' },
         { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1 }, 0)
       .fromTo('.hero__media .slot__media', { scale: 1.35 }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
-      .to('.hero__l1', { xPercent: mobile ? -40 : -110, yPercent: mobile ? -120 : 0, ease: 'power2.in', duration: 0.75 }, 0)
-      .to('.hero__l2', { xPercent: mobile ? 40 : 110, yPercent: mobile ? 120 : 0, ease: 'power2.in', duration: 0.75 }, 0)
+      .to('.hero__l1', { xPercent: mobile ? -130 : -110, ease: 'power2.in', duration: 0.75 }, 0)
+      .to('.hero__l2', { xPercent: mobile ? 130 : 110, ease: 'power2.in', duration: 0.75 }, 0)
+      .to(['.hero__l1', '.hero__l2'], { opacity: 0, duration: 0.15 }, 0.6)
       .to(['.hero__kicker', '.hero__hint'], { opacity: 0, y: -24, duration: 0.2 }, 0)
       .to('.hero__caption', { opacity: 1, y: 0, duration: 0.25, ease: 'back.out(1.7)' }, 0.85)
       .to({}, { duration: 0.35 });
@@ -229,13 +230,13 @@
       if (tl) { tl.scrollTrigger.kill(); tl.kill(); }
       g.replaceChildren();
       // viewBox = tamanho real em pixels: nada é esticado
-      const W = 90, H = Math.max(200, svg.clientHeight), mid = W / 2;
+      const W = svg.clientWidth || 90, H = Math.max(200, svg.clientHeight), mid = W / 2, k0 = W / 90;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.setAttribute('preserveAspectRatio', 'xMidYMin meet');
 
       const pts = [];
       const step = 90;
-      for (let y = 0; y <= H; y += step) pts.push([mid + Math.sin(y / 230) * 22, y]);
+      for (let y = 0; y <= H; y += step) pts.push([mid + Math.sin(y / 230) * 22 * k0, y]);
 
       // Catmull-Rom → curvas cúbicas: caule contínuo, sem quinas
       let d = `M${pts[0][0].toFixed(1)} ${pts[0][1]}`;
@@ -254,7 +255,7 @@
       const leaves = [];
       for (let at = 160, side = 1; at < len - 40; at += 190, side *= -1) {
         const p = stem.getPointAtLength(at);
-        const k = side;
+        const k = side * k0;
         const leaf = document.createElementNS(NS, 'path');
         leaf.setAttribute('d', `M${p.x} ${p.y} c${k * 8} -14 ${k * 26} -18 ${k * 34} -12 c${k * -6} 12 ${k * -22} 18 ${k * -34} 12z`);
         g.append(leaf);
